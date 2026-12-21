@@ -114,6 +114,7 @@ const mark = () => { lastKey = performance.now(); kd = true; setTimeout(() => { 
 function add(ch, now) { letters.push({ ch, id: uid++, birth: now }); layout(); }
 function wither(now) { const A = letters.filter(l => !l.dead), last = A[A.length - 1]; if (!last) return; last.dead = now; layout(); }
 window.addEventListener('keydown', e => {
+  if (e.isComposing || composing || e.keyCode === 229) return;
   if (e.metaKey || e.ctrlKey || e.altKey) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); savePNG(); } return; }
   if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
   const now = performance.now();
@@ -124,12 +125,12 @@ window.addEventListener('keydown', e => {
 // phone keyboards often skip key events and write into the field: mirror it and apply the difference
 function inputDiff() {
   if (kd) { iv = composing ? inp.value : SENT; if (!composing) inp.value = SENT; return; }
-  const old = iv == null ? SENT : iv, cur = inp.value; let p = 0; while (p < old.length && p < cur.length && old[p] === cur[p]) p++;
+  const old = Array.from(iv == null ? SENT : iv), cur = Array.from(inp.value); let p = 0; while (p < old.length && p < cur.length && old[p] === cur[p]) p++;
   let dels = old.length - p; if (p === 0 && old[0] === SENT && old.length > 1) dels -= 1;
   const now = performance.now(); lastKey = now;
   for (let i = 0; i < dels; i++) wither(now);
   for (const ch of cur.slice(p)) { if (ch === SENT) continue; if (ch.charCodeAt(0) === 10) { letters = []; layout(); } else add(ch, now); }
-  if (composing) iv = cur; else { inp.value = SENT; iv = SENT; }
+  if (composing) iv = inp.value; else { inp.value = SENT; iv = SENT; }
 }
 inp.value = SENT;
 inp.addEventListener('input', inputDiff);
